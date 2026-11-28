@@ -12,5 +12,6 @@ BENCH/internal/build/*.ilk
 BENCH/injector/builds/intermediate/
 BENCH/driver/x64/
 BENCH/driver/*.obj
+BENCH/tools/kdmapper-src/**/x64/
 *.dmp
 *.png

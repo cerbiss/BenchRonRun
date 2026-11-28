@@ -10,7 +10,7 @@ if errorlevel 1 (
 )
 
 echo [*] loading shared driver
-tools\mapper.exe driver.sys <nul
+tools\kdmapper.exe driver.sys <nul
 echo     mapper exit: %errorlevel%
 
 echo [*] injecting internal dll
