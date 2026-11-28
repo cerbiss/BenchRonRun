@@ -19,18 +19,22 @@ and every prebuilt orelia binary from the supplied archive.
 
 `build_all.bat` — MSVC v145, SDK 10.0.26100.0, x64. All three units compile clean.
 
-## Run
+## Run — two phases
 
-1. Put `kdmapper.exe` next to `driver.sys`.
-   `kdmapper.exe driver.sys`
+EAC blocks the mapper while ROB RUN is running, so the driver loads first.
+
+1. Close ROB RUN. As Administrator, run `load_driver.bat` (or `tools\kdmapper.exe driver.sys`).
    The driver creates `HKLM\SYSTEM\NaCoreFilter` with `Key` and `Shm`, then a
-   worker thread services the shared section.
+   system worker services the shared section.
 2. Start OBS with a Game Capture source on ROB RUN and leave the preview live.
    The injector's execution trigger is the saved Present pointer inside
-   `graphics-hook64.dll` — same method as the supplied injector.
-3. `builds\bench-injector.exe "C:\...\RobRunInternal.dll"`
-   Optional: `BENCH_TARGET=SomeGame.exe`, `BENCH_PRESENT_RVA=<hex RVA>`.
+   `graphics-hook64.dll`.
+3. Start ROB RUN, then run `inject.bat` as Administrator.
+   `run_pc.bat` does all of this in one shot: loads the driver with the game
+   closed, waits for ROB RUN and OBS to appear, then injects automatically.
 4. In game: INSERT toggles the menu.
+
+Optional: `BENCH_TARGET=SomeGame.exe`, `BENCH_PRESENT_RVA=<hex RVA>`.
 
 ## Notes
 
