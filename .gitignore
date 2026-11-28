@@ -1,0 +1,16 @@
+_inspect/
+BENCH/_stage/
+BENCH/*.iso
+BENCH/builds/intermediate/
+BENCH/builds/*.pdb
+BENCH/builds/*.lib
+BENCH/builds/*.exp
+BENCH/builds/ioctl-injector.*
+BENCH/internal/build/obj/
+BENCH/internal/build/*.pdb
+BENCH/internal/build/*.ilk
+BENCH/injector/builds/intermediate/
+BENCH/driver/x64/
+BENCH/driver/*.obj
+*.dmp
+*.png
