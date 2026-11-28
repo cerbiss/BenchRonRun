@@ -321,8 +321,28 @@ static VOID NaStartupWorker(PVOID ctx)
 
     UNICODE_STRING shmName;
     RtlInitUnicodeString(&shmName, shmBuf);
+
+    /* The section is created from the System process. Without an explicit
+     * DACL, user-mode OpenFileMappingW gets STATUS_ACCESS_DENIED (5). */
+    UCHAR aclBuffer[256];
+    ACL* acl = (ACL*)aclBuffer;
+    RtlCreateAcl(acl, sizeof(aclBuffer), ACL_REVISION);
+
+    SID everyone = {};
+    everyone.Revision = SID_REVISION;
+    everyone.SubAuthorityCount = 1;
+    everyone.IdentifierAuthority.Value[5] = 1;
+    everyone.SubAuthority[0] = 0; /* SECURITY_WORLD_RID -> S-1-1-0 */
+    RtlAddAccessAllowedAce(acl, ACL_REVISION, SECTION_ALL_ACCESS, &everyone);
+
+    SECURITY_DESCRIPTOR sd;
+    RtlCreateSecurityDescriptor(&sd, SECURITY_DESCRIPTOR_REVISION);
+    RtlSetDaclSecurityDescriptor(&sd, TRUE, acl, FALSE);
+
     OBJECT_ATTRIBUTES oa;
-    InitializeObjectAttributes(&oa, &shmName, OBJ_KERNEL_HANDLE | OBJ_CASE_INSENSITIVE, NULL, NULL);
+    InitializeObjectAttributes(&oa, &shmName,
+                               OBJ_KERNEL_HANDLE | OBJ_CASE_INSENSITIVE,
+                               NULL, &sd);
     LARGE_INTEGER secSize;
     secSize.QuadPart = sizeof(NA_SHM);
     NTSTATUS st = ZwCreateSection(&g_shm_handle, SECTION_ALL_ACCESS, &oa,
